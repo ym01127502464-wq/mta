@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -21,25 +21,32 @@ jobs:
       - name: Setup Android
         uses: android-actions/setup-android@v4
 
-      - name: Install tools
+      - name: Install Android SDK
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.1.8937393" "cmake;3.22.1"
 
       - name: Extract project
         run: |
           mkdir source
           unzip -q *.zip -d source
-          find source -name settings.gradle.kts -o -name settings.gradle
 
       - name: Build APK
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gradle
-          cd source/mta-sa-neon-android-main
-          gradle assembleDebug
+          GRADLEW=$(find source -type f -name gradlew | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: Gradle wrapper not found"
+            find source -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: VIBE-MTA-SA
           path: source/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
