@@ -1,0 +1,44 @@
+name: Build VIBE MTA SA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Install tools
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.1.8937393" "cmake;3.22.1"
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -q *.zip -d source
+          find source -name settings.gradle.kts -o -name settings.gradle
+
+      - name: Build APK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gradle
+          cd source/mta-sa-neon-android-main
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIBE-MTA-SA
+          path: source/**/build/outputs/apk/debug/*.apk
