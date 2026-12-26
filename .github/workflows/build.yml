@@ -35,13 +35,18 @@ jobs:
         run: |
           git clone --depth 1 --branch docs/android-stock-verification-118 \
             https://github.com/samuk190/san-andreas-online.git \
-            source/san-andreas-online
+            san-andreas-online
 
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: source/san-andreas-online/Shared/transport/go.mod
+          go-version-file: san-andreas-online/Shared/transport/go.mod
           cache: false
+
+      - name: Verify transport
+        run: |
+          test -f san-andreas-online/Shared/transport/native/main.go
+          echo "PR 135 transport found successfully"
 
       - name: Build APK
         run: |
@@ -60,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: VIBE-MTA-SA
-          path: source/**/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
