@@ -31,12 +31,23 @@ jobs:
           mkdir source
           unzip -q *.zip -d source
 
+      - name: Download PR 135 transport
+        run: |
+          git clone --depth 1 --branch docs/android-stock-verification-118 \
+            https://github.com/samuk190/san-andreas-online.git \
+            source/san-andreas-online
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: source/san-andreas-online/Shared/transport/go.mod
+          cache: false
+
       - name: Build APK
         run: |
           GRADLEW=$(find source -type f -name gradlew | head -n 1)
           if [ -z "$GRADLEW" ]; then
             echo "ERROR: Gradle wrapper not found"
-            find source -maxdepth 4 -type f | head -100
             exit 1
           fi
           PROJECT_DIR=$(dirname "$GRADLEW")
